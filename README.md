@@ -2,6 +2,18 @@
 
 Extensão Manifest V3 para ler páginas técnicas em português brasileiro. A tradução usa o parágrafo, item de lista ou outro bloco de texto junto com o título da página, o título da seção mais próxima e o domínio.
 
+## Tecnologias utilizadas
+
+| Tecnologia | Uso no projeto |
+| --- | --- |
+| TypeScript | Lógica de tradução, glossário, preservação do DOM e interface da extensão. |
+| WebExtensions e Manifest V3 | Integração com Chrome, Firefox e Zen. |
+| webextension-polyfill | API de extensões baseada em Promises nos navegadores compatíveis. |
+| HTML e CSS | Popup e página de opções. |
+| Node.js e esbuild | Geração dos builds para Chrome e Firefox. |
+| node:test e jsdom | Testes unitários de marcadores, formatação, glossário e reversão. |
+| Chat Completions e DeepL API | Provedores de tradução configuráveis. |
+
 ## Instalação local
 
 1. **Chrome.** Extraia o ZIP do Chrome. Abra `chrome://extensions`, ative **Modo do desenvolvedor** e selecione **Carregar sem compactação**. Escolha a pasta com o `manifest.json`.
