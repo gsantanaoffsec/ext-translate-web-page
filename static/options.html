@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Opções · Contexto PT</title><link rel="stylesheet" href="ui.css"></head>
+<body><main><h1>Opções do Contexto PT</h1><form id="settings" inert aria-busy="true">
+<section><h2>Provedor</h2>
+<label for="provider">Motor de tradução</label><select id="provider"><option value="llm">LLM compatível com Chat Completions</option><option value="deepl">DeepL</option></select>
+<label for="base">URL base</label><input id="base" required spellcheck="false">
+<label for="model" id="model-label">Modelo</label><input id="model" spellcheck="false">
+<label for="key">Chave da API</label><input id="key" type="password" autocomplete="new-password" spellcheck="false">
+<small id="provider-hint">O provedor recebe o texto da página e o contexto necessários à tradução.</small></section>
+<section><h2>Glossário</h2>
+<label for="glossary">Termos globais adicionais</label><textarea id="glossary" rows="5" spellcheck="false"></textarea>
+<small>Uma linha por termo. Use <code>termo = tradução</code> para fixar uma tradução. Os termos globais sobrescrevem o padrão.</small>
+<label for="site-glossary">Glossário por site</label><textarea id="site-glossary" rows="5" spellcheck="false"></textarea>
+<small>Use <code>[exemplo.com]</code> em uma linha para iniciar um domínio. As entradas desse domínio têm prioridade.</small>
+<details><summary>Editar glossário padrão</summary><label for="defaults">Vocabulário padrão</label><textarea id="defaults" rows="8" spellcheck="false"></textarea><button type="button" id="reset-defaults">Restaurar vocabulário inicial</button></details></section>
+<section><h2>Sites</h2><label for="auto">Tradução automática</label><textarea id="auto" rows="3" spellcheck="false"></textarea>
+<label for="ignored">Sites ignorados</label><textarea id="ignored" rows="3" spellcheck="false"></textarea>
+<small>Um domínio por linha, incluindo seus subdomínios. A lista de sites ignorados tem prioridade.</small></section>
+<button class="primary" type="submit">Salvar opções</button><button id="clear" type="button">Limpar cache</button>
+<p id="status" role="status" aria-live="polite"></p></form></main><script src="options.js"></script></body></html>
