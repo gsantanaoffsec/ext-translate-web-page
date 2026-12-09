@@ -87,5 +87,3 @@ The demo runs at `http://127.0.0.1:8765/` and translates predefined test phrases
 Check that code and links stay intact, invalid responses leave the original in place, glossary rules apply, and translation works while scrolling or adding a paragraph. Toggle the translation to verify restoration and cache reuse.
 
 The original package was tested in Chrome for Testing, Firefox, and Zen with simulated providers. Code preservation was also checked on public pages from TryHackMe, HTB Academy, and Claude Academy. [Browser validation results](./README.md#validação-nos-navegadores)
-
-Remaining checks are listed in [`2FINISH.md:1`](./2FINISH.md#L1).

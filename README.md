@@ -112,5 +112,3 @@ A preservação dos elementos de código também foi verificada no Firefox em co
 | [TryHackMe · Linux Fundamentals](https://tryhackme.com/room/linuxfundamentalspart1) | 84 |
 | [HTB Academy · Linux Fundamentals](https://academy.hackthebox.com/course/preview/linux-fundamentals) | 35 |
 | [Claude Academy · Claude Platform 101](https://academy.claude.com/courses/claude-platform-101) | 2 |
-
-O que falta validar está em [`2FINISH.md:1`](./2FINISH.md#L1).
