@@ -1,10 +1,13 @@
-# Contexto PT
+<h1 align="center">Tradução para páginas técnicas</h1>
 
-**Tradução de páginas técnicas para português brasileiro no Chrome, Firefox e Zen.**
+<p align="center"><strong>Português (BR)</strong> · <a href="./README.en.md">English (US)</a></p>
 
-O Contexto PT traduz o texto da página com o contexto da seção e preserva código, comandos, links e termos definidos em glossário. O texto original fica disponível a qualquer momento.
+<p align="center">Traduza páginas para português brasileiro no Chrome, Firefox e Zen.<br>
+Preserve código, comandos, links e termos técnicos.</p>
 
-[Instalação](#instalação) · [Configuração](#configuração) · [Como usar](#como-usar) · [Desenvolvimento](#desenvolvimento)
+<p align="center"><a href="#instalação">Instalação</a> · <a href="#configuração">Provedores</a> · <a href="#como-usar">Como usar</a> · <a href="#desenvolvimento">Desenvolvimento</a></p>
+
+> **Use sem pagar por uma API.** O Contexto PT pode traduzir com um modelo local via Ollama. Veja a [configuração abaixo](#ollama-local).
 
 ## Instalação
 
@@ -35,6 +38,13 @@ Abra o popup do **Contexto PT**, entre em **Opções** e escolha um provedor.
 | DeepL | `https://api-free.deepl.com/v2` para Free ou `https://api.deepl.com/v2` para Pro | Chave da API do plano correspondente. |
 
 Salve e autorize o acesso ao endereço do provedor quando o navegador solicitar. Provedores remotos usam HTTPS. Para testes locais, HTTP é aceito em `localhost` e `127.0.0.1`.
+
+### Ollama local
+
+1. Instale e abra o [Ollama](https://ollama.com/download). Baixe um modelo local.
+2. Em **Opções**, selecione **LLM compatível com Chat Completions**.
+3. Use a URL `http://127.0.0.1:11434/v1`, informe o nome exato do modelo baixado e preencha o campo da chave com `ollama`.
+4. Salve e autorize o acesso ao servidor local. O Ollama ignora o valor da chave e executa a tradução no computador. [Documentação do Ollama](https://docs.ollama.com/api/openai-compatibility)
 
 ### Glossário e regras por site
 
