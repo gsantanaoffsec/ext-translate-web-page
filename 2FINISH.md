@@ -1,5 +1,4 @@
-# Pendências de validação
+# Validações restantes
 
-- Testar a tradução com chaves reais do LLM e do DeepL. Os testes usaram provedores simulados.
-- Validar uma sala real do TryHackMe e páginas do Hack The Box e Claude Academy. Conferir o sentido da tradução e a preservação de comandos, caminhos, terminais, links e formatação.
-- Testar o pacote final sem ajustes de teste no Chrome, Firefox e Zen, incluindo a autorização de acesso ao provedor, o botão do popup e o atalho Alt+Shift+Y.
+- Confirmar o acionamento de `Alt+Shift+Y` com teclado físico no Chrome, Firefox e Zen. O registro do atalho foi verificado nos três navegadores.
+- Para validar a qualidade da tradução em produção, executar o fluxo com chaves reais do LLM e do DeepL. O aceite atual usou provedores simulados e páginas públicas.

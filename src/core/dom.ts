@@ -13,13 +13,14 @@ export const PROTECTED = [
 const inline = 'a,abbr,b,bdi,bdo,big,cite,data,del,dfn,em,font,i,ins,label,mark,q,ruby,rt,rp,s,small,span,strike,strong,sub,sup,time,tt,u,var,[role=link]';
 
 type Gap = { parent: Element; before: ChildNode | null; nodes: Text[]; original: string };
-type Snapshot = { block: Element; gaps: Gap[]; nodes: Node[] };
+type Snapshot = { block: Element; gaps: Gap[]; nodes: Node[]; opaqueAfter: ReadonlySet<number> };
 type Edit = { node: Text; original: string | null; translated: string };
 export type Change = { original: Snapshot; current: Snapshot; edits: Edit[] };
 
 export function capture(block: Element): Snapshot {
   const gaps: Gap[] = [];
   const nodes: Node[] = [];
+  const opaqueAfter = new Set<number>();
   function visit(parent: Element): void {
     let current: Text[] = [];
     function boundary(before: ChildNode | null): void {
@@ -36,13 +37,17 @@ export function capture(block: Element): Snapshot {
       boundary(child);
       if (child.nodeType === 1) {
         const element = child as Element;
-        if (element.matches(inline) && !element.matches(PROTECTED) && !element.matches(HEADINGS) && !element.shadowRoot) visit(element);
+        if (element.matches(inline) && !element.matches(PROTECTED) && !element.matches(HEADINGS) && !element.shadowRoot) {
+          visit(element);
+          continue;
+        }
       }
+      opaqueAfter.add(gaps.length - 1);
     }
     boundary(null);
   }
   visit(block);
-  return { block, gaps, nodes };
+  return { block, gaps, nodes, opaqueAfter };
 }
 
 export function isCurrent(snapshot: Snapshot): boolean {

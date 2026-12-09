@@ -119,7 +119,7 @@ async function run(active: Session, candidate: Candidate): Promise<void> {
   const { snapshot, context } = candidate;
   const element = snapshot.block;
   const originalGaps = snapshot.gaps.map(gap => gap.original);
-  const block = protect(originalGaps, active.rules);
+  const block = protect(originalGaps, active.rules, snapshot.opaqueAfter);
   if (block.text.length > 14_000 || block.term.length + block.boundary.length > 700) return;
   if (!isCurrent(snapshot)) { schedule(active); return; }
   const result: Result = block.hasProse

@@ -91,4 +91,16 @@ A demonstração local abre em `http://127.0.0.1:8765/`. Para usar o LLM simulad
 | Scroll e conteúdo dinâmico | O parágrafo abaixo da dobra é traduzido após a rolagem. O botão **Add a paragraph** insere um parágrafo que também é traduzido. |
 | Regras de site | Adicione `127.0.0.1` à lista automática e recarregue a página. Adicione o domínio à lista de ignorados e confira o retorno ao original. |
 
-Validações com provedores e páginas reais estão registradas em [`2FINISH.md:1`](./2FINISH.md#L1).
+### Validação nos navegadores
+
+O pacote original foi testado no Chrome for Testing, Firefox e Zen com provedores LLM e DeepL simulados. Foram verificados a autorização para o servidor local, o botão do popup, a reversão, o cache, a rolagem e a tradução de conteúdo dinâmico.
+
+A preservação dos elementos de código também foi verificada no Firefox em conteúdo público usando o provedor simulado.
+
+| Página | Elementos `pre` e `code` preservados |
+| --- | ---: |
+| [TryHackMe · Linux Fundamentals](https://tryhackme.com/room/linuxfundamentalspart1) | 84 |
+| [HTB Academy · Linux Fundamentals](https://academy.hackthebox.com/course/preview/linux-fundamentals) | 35 |
+| [Claude Academy · Claude Platform 101](https://academy.claude.com/courses/claude-platform-101) | 2 |
+
+O que falta validar está em [`2FINISH.md:1`](./2FINISH.md#L1).

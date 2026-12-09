@@ -26,7 +26,7 @@ export type ProtectedBlock = {
   hasProse: boolean;
 };
 
-type Match = { start: number; end: number; value: string; priority: number };
+type Match = { start: number; end: number; replacement: string | null; priority: number };
 
 function escapes(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -52,7 +52,54 @@ function technicalValue(match: string, regex: RegExp): string {
   return value;
 }
 
-export function protect(gaps: string[], glossary: Rule[]): ProtectedBlock {
+const technicalPatterns = [commandStart, buildScript, command, ...artifacts];
+const termKey = (term: string): string => term.toLowerCase().replace(/[\p{Zs}\t]+/gu, ' ');
+
+function collectMatches(source: string, pattern: RegExp | null, rules: Map<string, Rule>): Match[] {
+  const matches: Match[] = [];
+  for (const [priority, regex] of technicalPatterns.entries()) {
+    for (const match of source.matchAll(regex)) {
+      const value = technicalValue(match[0], regex);
+      const start = match.index + (match[0].length - match[0].trimStart().length);
+      if (value) matches.push({ start, end: start + value.length, replacement: null, priority });
+    }
+  }
+  if (pattern) {
+    for (const match of source.matchAll(pattern)) {
+      const rule = rules.get(termKey(match[0]));
+      if (rule) matches.push({ start: match.index, end: match.index + match[0].length,
+        replacement: rule.replacement, priority: technicalPatterns.length });
+    }
+  }
+  return matches.sort((a, b) => a.start - b.start || a.priority - b.priority || b.end - a.end);
+}
+
+function splitMatches(gaps: string[], matches: Match[]): Match[][] {
+  const parts: Match[][] = gaps.map(() => []);
+  let gapIndex = 0;
+  let offset = 0;
+  let end = 0;
+  for (const match of matches) {
+    if (match.start < end) continue;
+    end = match.end;
+    let replacement = match.replacement;
+    while (gapIndex < gaps.length && offset < match.end) {
+      const limit = offset + gaps[gapIndex].length;
+      const from = Math.max(match.start, offset);
+      const to = Math.min(match.end, limit);
+      if (from < to) {
+        parts[gapIndex].push({ ...match, start: from - offset, end: to - offset, replacement });
+        if (replacement !== null) replacement = '';
+      }
+      if (limit > match.end) break;
+      gapIndex++;
+      offset = limit;
+    }
+  }
+  return parts;
+}
+
+export function protect(gaps: string[], glossary: Rule[], opaqueAfter: ReadonlySet<number> = new Set()): ProtectedBlock {
   const source = gaps.join('\n');
   let prefix = '⟦CTX';
   while (source.toLowerCase().includes(prefix.toLowerCase()) ||
@@ -60,66 +107,36 @@ export function protect(gaps: string[], glossary: Rule[]): ProtectedBlock {
   const values: string[] = [];
   const term: string[] = [];
   const boundary = gaps.slice(1).map((_, index) => prefix + 'B' + index + '⟧');
-  const matchGlossary = glossary.length ? new RegExp(
+  const pattern = glossary.length ? new RegExp(
     '(?<![\\p{L}\\p{N}_])(?:' + glossary.map(rule => escapes(rule.term).replace(/[ \t]+/g, '[\\p{Zs}\\t]+')).join('|') +
     ')(?![\\p{L}\\p{N}_])', 'giu',
   ) : null;
-  const byTerm = new Map(glossary.map(rule => [rule.term.toLowerCase().replace(/[ \t]+/g, ' '), rule]));
-  const spans: Match[][] = gaps.map(() => []);
-  if (matchGlossary && gaps.length > 1) {
-    const offsets: number[] = [];
-    let length = 0;
-    for (const gap of gaps) { offsets.push(length); length += gap.length; }
-    for (const match of gaps.join('').matchAll(matchGlossary)) {
-      const start = match.index;
-      const stop = start + match[0].length;
-      const segments = gaps.flatMap((gap, index) => {
-        const from = Math.max(start - offsets[index], 0);
-        const to = Math.min(stop - offsets[index], gap.length);
-        return from < to ? [{ index, from, to }] : [];
-      });
-      if (segments.length < 2) continue;
-      const rule = byTerm.get(match[0].toLowerCase().replace(/[\p{Zs}\t]+/gu, ' '));
-      if (!rule) continue;
-      for (const [part, { index, from, to }] of segments.entries()) {
-        const value = rule.replacement === null ? gaps[index].slice(from, to) : (part === 0 ? rule.replacement : '');
-        spans[index].push({ start: from, end: to, value, priority: 98 });
-      }
-    }
-  }
+  const rules = new Map(glossary.map(rule => [termKey(rule.term), rule]));
   let hasProse = false;
-  const protectedGaps = gaps.map((gap, index) => {
-    const matches: Match[] = [...spans[index]];
-    for (const [priority, regex] of [commandStart, buildScript, command, ...artifacts].entries()) {
-      for (const match of gap.matchAll(regex)) {
-        const value = technicalValue(match[0], regex);
-        const start = match.index + (match[0].length - match[0].trimStart().length);
-        if (value) matches.push({ start, end: start + value.length, value, priority });
+  const protectedGaps: string[] = [];
+  let first = 0;
+  for (let last = 0; last < gaps.length; last++) {
+    if (last < gaps.length - 1 && !opaqueAfter.has(last)) continue;
+    const run = gaps.slice(first, last + 1);
+    first = last + 1;
+    const matches = splitMatches(run, collectMatches(run.join(''), pattern, rules));
+    run.forEach((gap, index) => {
+      let end = 0;
+      let text = '';
+      for (const match of matches[index]) {
+        const marker = prefix + 'T' + term.length + '⟧';
+        term.push(marker);
+        values.push(match.replacement ?? gap.slice(match.start, match.end));
+        const prose = gap.slice(end, match.start);
+        hasProse ||= /\p{L}/u.test(prose);
+        text += prose + marker;
+        end = match.end;
       }
-    }
-    if (matchGlossary) {
-      for (const match of gap.matchAll(matchGlossary)) {
-        const rule = byTerm.get(match[0].toLowerCase().replace(/[\p{Zs}\t]+/gu, ' '));
-        if (rule) matches.push({ start: match.index, end: match.index + match[0].length,
-          value: rule.replacement ?? match[0], priority: 99 });
-      }
-    }
-    matches.sort((a, b) => a.start - b.start || a.priority - b.priority || b.end - a.end);
-    let end = 0;
-    let protectedText = '';
-    for (const match of matches) {
-      if (match.start < end) continue;
-      const marker = prefix + 'T' + term.length + '⟧';
-      term.push(marker);
-      values.push(match.value);
-      const prose = gap.slice(end, match.start);
-      hasProse ||= /\p{L}/u.test(prose);
-      protectedText += prose + marker;
-      end = match.end;
-    }
-    hasProse ||= /\p{L}/u.test(gap.slice(end));
-    return protectedText + gap.slice(end);
-  });
+      const tail = gap.slice(end);
+      hasProse ||= /\p{L}/u.test(tail);
+      protectedGaps.push(text + tail);
+    });
+  }
   const text = protectedGaps.map((gap, index) => (boundary[index - 1] ?? '') + gap).join('');
   return { text, gaps: protectedGaps, boundary, term, values, prefix, hasProse };
 }

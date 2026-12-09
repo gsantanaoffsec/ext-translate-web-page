@@ -82,3 +82,26 @@ test('reversão preserva a edição de uma SPA e HTML retornado permanece texto'
   revert(change);
   assert.equal(p.textContent, 'Read Updated.');
 });
+
+test('protege comandos, caminhos e URLs que atravessam formatação inline', () => {
+  const { document } = new JSDOM('<p>Run <strong>npm</strong> run build in <em>/opt</em>/app and read https://<span>example.org</span>/guide.</p>').window;
+  const snapshot = capture(document.querySelector('p')!);
+  const block = protect(snapshot.gaps.map(gap => gap.original), [], snapshot.opaqueAfter);
+  assert.deepEqual(block.values, ['npm', ' run build', '/opt', '/app', 'https://', 'example.org', '/guide']);
+  assert.doesNotMatch(block.text, /npm|build|\/opt|example\.org/);
+  const translated = validate(block.text.replace('Run ', 'Execute ').replace(' in ', ' em ').replace(' and read ', ' e leia '), block);
+  assert.ok(translated);
+  const strong = snapshot.block.querySelector('strong');
+  apply(snapshot, translated.map(gap => restore(gap, block)));
+  assert.equal(snapshot.block.querySelector('strong'), strong);
+  assert.equal(snapshot.block.textContent, 'Execute npm run build em /opt/app e leia https://example.org/guide.');
+});
+
+test('mantém separados os trechos divididos por código ou quebra de linha', () => {
+  const { document } = new JSDOM('<p>Run npm<code>literal</code> run build and reverse<br> shell.</p>').window;
+  const snapshot = capture(document.querySelector('p')!);
+  const block = protect(snapshot.gaps.map(gap => gap.original), parseGlossary('reverse shell'), snapshot.opaqueAfter);
+  assert.deepEqual(block.values, []);
+  assert.match(block.text, /Run npm/);
+  assert.doesNotMatch(block.text, /literal/);
+});
